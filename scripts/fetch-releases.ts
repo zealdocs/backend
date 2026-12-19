@@ -1,3 +1,5 @@
+import { fetchWithRetry } from "./fetch-retry";
+
 interface GitHubRelease {
     tag_name: string;
     published_at: string;
@@ -22,20 +24,21 @@ export async function fetchReleases(): Promise<ReleaseEntry[]> {
     let url: string | null = "https://api.github.com/repos/zealdocs/zeal/releases?per_page=100";
 
     while (url) {
-        const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
-        if (!response.ok) {
-            throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
-        }
+        const response = await fetchWithRetry(url, { headers });
         releases.push(...((await response.json()) as GitHubRelease[]));
         url = parseNextLink(response.headers.get("Link"));
     }
 
-    return releases
+    const published = releases
         .filter((r) => !r.draft)
         .map((r) => ({
             version: r.tag_name.replace(/^v/, ""),
             date: r.published_at,
         }));
+    if (!published.length) {
+        throw new Error("GitHub returned no published Zeal releases");
+    }
+    return published;
 }
 
 function parseNextLink(link: string | null): string | null {

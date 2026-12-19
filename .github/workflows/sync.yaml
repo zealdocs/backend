@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      max_removed:
+        description: Override the limit on docsets removed from the catalog
+        required: false
+        type: string
 
 concurrency:
   group: ${{ github.workflow }}
@@ -43,6 +48,7 @@ jobs:
       - name: Deploy to Vercel
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CATALOG_MAX_REMOVED: ${{ inputs.max_removed }}
         run: |
           bun run vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
           bun run vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
