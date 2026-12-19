@@ -7,3 +7,18 @@ updates:
     commit-message:
       prefix: ci(github)
     labels: []
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: build
+      include: scope
+    labels: []
