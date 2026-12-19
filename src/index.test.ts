@@ -68,7 +68,7 @@ describe("GET /", () => {
     it("redirects to zealdocs.org", async () => {
         const res = await app.handle(new Request("http://localhost/"));
         expect(res.status).toBe(302);
-        expect(res.headers.get("location")).toBe("https://zealdocs.org");
+        expect(res.headers.get("location")).toBe("https://zealdocs.org/");
     });
 });
 

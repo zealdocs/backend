@@ -8,6 +8,7 @@
         "strict": true,
         "skipLibCheck": true,
         "resolveJsonModule": true,
-        "types": ["bun-types"]
+        "types": ["bun-types"],
+        "typeRoots": ["./node_modules"]
     }
 }

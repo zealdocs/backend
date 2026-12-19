@@ -86,7 +86,7 @@ export function createApp(
 
     return (
         new Elysia()
-            .get("/", ({ redirect }) => redirect("https://zealdocs.org", 302))
+            .get("/", ({ redirect }) => redirect("https://zealdocs.org/", 302))
             .get(
                 "/robots.txt",
                 () =>

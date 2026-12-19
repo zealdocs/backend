@@ -12,13 +12,13 @@ Docsets are updated daily using GitHub Actions.
 
 ## Routes
 
-| Host | Path | Description |
-|------|------|-------------|
-| `*.zealdocs.org` | `GET /` | Redirect to `https://zealdocs.org` |
-| `api.zealdocs.org` | `GET /v1/releases` | Zeal release list |
-| `api.zealdocs.org` | `GET /v1/docsets` | Docset catalog |
-| `go.zealdocs.org` | `GET /l/:linkId` | Link redirects |
-| `go.zealdocs.org` | `GET /d/:sourceId/:docsetId/:version` | Redirect to nearest Kapeli mirror (`latest` or specific version) |
+| Host               | Path                                  | Description                                                      |
+| ------------------ | ------------------------------------- | ---------------------------------------------------------------- |
+| `*.zealdocs.org`   | `GET /`                               | Redirect to `https://zealdocs.org`                               |
+| `api.zealdocs.org` | `GET /v1/releases`                    | Zeal release list                                                |
+| `api.zealdocs.org` | `GET /v1/docsets`                     | Docset catalog                                                   |
+| `go.zealdocs.org`  | `GET /l/:linkId`                      | Link redirects                                                   |
+| `go.zealdocs.org`  | `GET /d/:sourceId/:docsetId/:version` | Redirect to nearest Kapeli mirror (`latest` or specific version) |
 
 ## Development
 
