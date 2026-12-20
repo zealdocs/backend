@@ -27,7 +27,13 @@ jobs:
           bun-version: "1"
 
       - name: Install Dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test
+        run: bun test
 
       - name: Clone Dash Repositories
         run: |
@@ -38,10 +44,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          bun install --global vercel
-          vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-          vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+          bun run vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+          bun run vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
           # Emit generated data as static files; the Elysia preset only bundles public/ into the function.
           mkdir -p .vercel/output/static
           cp -r public/. .vercel/output/static/
-          vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+          bun run vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
