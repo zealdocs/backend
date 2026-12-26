@@ -5,7 +5,16 @@ mock.module("./fetch-retry", () => ({
     fetchWithRetry: async (_url: string): Promise<Response> => ({ json: async () => baselineJson }) as Response,
 }));
 
-import { entryKey, fingerprint, diffCatalog, fetchBaseline, type DiffableEntry } from "./catalog-diff";
+import {
+    entryKey,
+    fingerprint,
+    diffCatalog,
+    assertRemovalLimit,
+    fetchBaseline,
+    resolveMaxRemoved,
+    type CatalogDiff,
+    type DiffableEntry,
+} from "./catalog-diff";
 
 describe("entryKey", () => {
     it("combines sourceId and name", () => {
@@ -98,6 +107,43 @@ describe("diffCatalog", () => {
         expect(diff.unchanged).toHaveLength(0);
         expect(diff.changed).toHaveLength(0);
         expect(diff.removed).toHaveLength(0);
+    });
+});
+
+describe("assertRemovalLimit", () => {
+    const withRemoved = (count: number): CatalogDiff => ({
+        unchanged: [],
+        changed: [],
+        added: [],
+        removed: Array.from({ length: count }, (_, i) => `com.kapeli.dash/Docset${i}`),
+    });
+
+    it("allows removals up to the limit", () => {
+        expect(() => assertRemovalLimit(withRemoved(0), 0)).not.toThrow();
+        expect(() => assertRemovalLimit(withRemoved(50), 50)).not.toThrow();
+    });
+
+    it("throws when more docsets are removed than the limit", () => {
+        expect(() => assertRemovalLimit(withRemoved(51), 50)).toThrow("51 docsets removed");
+        expect(() => assertRemovalLimit(withRemoved(1), 0)).toThrow("1 docsets removed");
+    });
+});
+
+describe("resolveMaxRemoved", () => {
+    it("prefers the flag, then the env var, then the default", () => {
+        expect(resolveMaxRemoved("10", "20", 50)).toBe(10);
+        expect(resolveMaxRemoved("0", "20", 50)).toBe(0);
+        expect(resolveMaxRemoved(undefined, "20", 50)).toBe(20);
+        expect(resolveMaxRemoved(undefined, undefined, 50)).toBe(50);
+    });
+
+    it("treats empty and whitespace-only strings as unset", () => {
+        expect(resolveMaxRemoved("", "20", 50)).toBe(20);
+        expect(resolveMaxRemoved(undefined, "", 50)).toBe(50);
+        expect(resolveMaxRemoved("", "", 50)).toBe(50);
+        expect(resolveMaxRemoved("  ", "20", 50)).toBe(20);
+        expect(resolveMaxRemoved(undefined, " ", 50)).toBe(50);
+        expect(resolveMaxRemoved(" 0 ", "20", 50)).toBe(0);
     });
 });
 

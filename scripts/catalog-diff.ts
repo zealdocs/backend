@@ -80,6 +80,21 @@ export function diffCatalog(current: DiffableEntry[], baseline: DiffableEntry[])
     return diff;
 }
 
+// Blank strings count as unset: the workflow passes an empty input on push and cron runs.
+export function resolveMaxRemoved(flag: string | undefined, env: string | undefined, fallback: number): number {
+    const value = flag?.trim() || env?.trim();
+    return value ? Number(value) : fallback;
+}
+
+export function assertRemovalLimit(diff: CatalogDiff, maxRemoved: number): void {
+    if (diff.removed.length > maxRemoved) {
+        throw new Error(
+            `${diff.removed.length} docsets removed, over the limit of ${maxRemoved}. ` +
+                "If intended, rerun the Docset Sync workflow manually with max_removed set.",
+        );
+    }
+}
+
 /** Fetch and parse the previously-deployed catalog as a diff baseline. */
 export async function fetchBaseline(url: string): Promise<DiffableEntry[]> {
     const res = await fetchWithRetry(url);
